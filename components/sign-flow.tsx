@@ -128,8 +128,7 @@ export function SignFlow() {
       <p className="text-sm font-medium tracking-wide text-terracotta-deep uppercase">Coworking en Pontevedra</p>
       <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-5xl">Firma tu contrato</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/80">
-        Rellena tus datos, elige tarifa, lee el contrato y el manual de uso, y firma. El PDF se guarda en el
-        ordenador de Arroelo. No se envía por correo.
+        Rellena tus datos, elige tarifa, lee el contrato y el manual de uso, y firma.
       </p>
 
       <section className="mt-8" aria-labelledby="datos-titulo">
@@ -241,10 +240,6 @@ export function SignFlow() {
             className="mt-2 h-11 text-base"
             placeholder="200"
           />
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Se rellena al elegir la tarifa y puedes cambiarlo. En el contrato se distingue el importe + IVA del
-            importe con IVA incluido.
-          </p>
           {parsePrecio(fields.precio) != null ? (
             <p className="mt-2 text-sm text-ink">En el contrato: {formatPrecioClausula(parsePrecio(fields.precio)!)}.</p>
           ) : null}
@@ -257,10 +252,6 @@ export function SignFlow() {
         <h2 id="contrato-titulo" className="font-serif text-2xl text-ink">
           Contrato y manual de uso
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-ink/70">
-          El texto es el modelo de prestación de servicios de Espacio Arroelo, con el anexo Manual de uso. Tus datos
-          van en los huecos. Si eliges jornada completa, la cláusula de servicios es la de esa tarifa.
-        </p>
         {blocks ? (
           <div className="mt-4 rounded-2xl bg-paper px-4 py-6 shadow-sm ring-1 ring-ink/10 sm:px-8">
             <ContractDocument blocks={blocks} signatureUrl={firmaPng} typedName={nombreEscrito} />
