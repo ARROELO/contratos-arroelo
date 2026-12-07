@@ -34,9 +34,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/" className="text-ink/80 hover:text-ink">
                 Firmar
               </Link>
-              <Link href="/archivo" className="text-ink/80 hover:text-ink">
-                Archivo
-              </Link>
             </nav>
           </div>
         </header>

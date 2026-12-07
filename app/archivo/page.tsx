@@ -1,5 +1,6 @@
-import { ArchiveList } from "@/components/archive-list";
+import { redirect } from "next/navigation";
 
+/** El archivo local se sustituye por Google Drive (Contratos firmados online). */
 export default function ArchivoPage() {
-  return <ArchiveList />;
+  redirect("/");
 }

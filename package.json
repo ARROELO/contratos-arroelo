@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start -p 4317 -H 0.0.0.0",
     "lint": "eslint",
-    "test": "tsx --test lib/contract.test.ts"
+    "test": "tsx --test lib/contract.test.ts",
+    "outbox:watch": "node scripts/watch-outbox.mjs",
+    "outbox:status": "node scripts/watch-outbox.mjs --once"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

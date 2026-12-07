@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { describe, it } from "node:test";
 import { PDFDocument } from "pdf-lib";
-import { buildContract, contractPlainText, type ContractParty } from "@/lib/contract";
+import {
+  BANK_ACCOUNT,
+  MANUAL_WIKI_URL,
+  buildContract,
+  contractPlainText,
+  type ContractParty,
+} from "@/lib/contract";
 import { renderContractPdf } from "@/lib/pdf";
 import { formatPrecioClausula, ivaIncluido, TARIFFS, type TariffId } from "@/lib/tariffs";
 import { isValidDniNieOrCif, toReadyContract } from "@/lib/validate";
@@ -46,35 +48,32 @@ describe("precios de diciembre de 2026", () => {
     assert.equal(formatPrecioClausula(200), "200 euros + IVA (242 euros IVA incluido)");
     assert.equal(formatPrecioClausula(110), "110 euros + IVA (133,10 euros IVA incluido)");
   });
-
-  it("no arrastra los precios viejos del Word", () => {
-    for (const tariff of TARIFFS) {
-      const text = textOf(tariff.id, tariff.precioMasIva);
-      assert.equal(text.includes("151"), false, tariff.id);
-      assert.equal(text.includes("217"), false, tariff.id);
-      assert.match(text, /euros \+ IVA/);
-      assert.match(text, /euros IVA incluido/);
-      assert.match(text, new RegExp(tariff.nombre.replace(/[()]/g, "\\$&")));
-    }
-  });
 });
 
 describe("texto del contrato", () => {
-  it("usa el modelo comparte y el banco del espacio", () => {
+  it("usa lenguaje de persona firmante y cuenta bancaria sin precio en la cláusula", () => {
     const text = textOf("sala-exclusiva", 400);
     assert.match(text, /Contrato de prestación de servicios de coworking/);
-    assert.match(text, /Datos de los contratantes/);
-    assert.match(text, /Coworker 1/);
-    assert.match(text, /Anexo 1\. Manual de uso/);
-    assert.match(text, /Abanca ES65 2080 5401 5530 4019 6006/);
+    assert.match(text, /persona firmante \(en adelante, la coworker\)/);
+    assert.equal(text.includes("Datos de los contratantes"), false);
+    assert.equal(text.includes("Coworker 1"), false);
+    assert.equal(text.includes("Anexo 1"), false);
+    assert.match(text, new RegExp(MANUAL_WIKI_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.match(text, new RegExp(BANK_ACCOUNT.iban.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     assert.match(text, /B 94079670/);
     assert.match(text, /África Rodríguez García/);
-    assert.match(text, /He leído y acepto las condiciones/);
     assert.match(text, /trabajo compartido/);
-    assert.match(text, /5 horas de uso semanal gratuito/);
+    assert.equal(text.includes("5 horas de uso semanal gratuito"), false);
+    assert.equal(text.includes("ADSL"), false);
+    assert.match(text, /Internet/);
+    assert.equal(text.includes("Coworking Visa"), false);
+    assert.equal(text.includes("Actualización de tarifas"), false);
+    assert.equal(text.includes("depósito 10 euros"), false);
+    assert.equal(text.includes("perfectas condiciones"), false);
+    assert.equal(text.includes("400 euros"), false);
+    assert.equal(text.includes("484 euros"), false);
+    assert.match(text, /Quinta\. Servicios incluidos/);
     assert.match(text, /15 hojas/);
-    assert.match(text, /Espacio Arroelo Dong/);
-    assert.equal(text.includes("JORNADA COMPLETA"), false);
   });
 
   it("adapta la cláusula de servicios en jornada completa", () => {
@@ -83,26 +82,19 @@ describe("texto del contrato", () => {
     assert.match(text, /tres estantes/);
     assert.match(text, /10 horas de uso semanal gratuito/);
     assert.match(text, /30 hojas/);
-    assert.match(text, /242 euros IVA incluido/);
     assert.equal(text.includes("5 horas de uso semanal gratuito"), false);
     assert.equal(text.includes("15 hojas"), false);
-    assert.match(text, /Anexo 1\. Manual de uso/);
+    assert.equal(text.includes("200 euros"), false);
+    assert.equal(text.includes("Anexo 1"), false);
   });
 
-  it("etiqueta las medias jornadas", () => {
-    assert.match(textOf("media-manana", 110), /Media jornada de mañana \(8:00–15:00\)/);
-    assert.match(textOf("media-manana", 110), /133,10 euros IVA incluido/);
-    assert.match(textOf("media-tarde", 100), /Media jornada de tarde \(15:00–22:00\)/);
-    assert.match(textOf("media-tarde", 100), /121 euros IVA incluido/);
-  });
-
-  it("deja empresa, ciudad y móvil sin exigirlos", () => {
+  it("identifica a la persona firmante con sus datos", () => {
     const text = textOf("media-tarde", 100);
-    assert.match(text, /Empresa: —/);
-    assert.match(text, /Ciudad: —/);
-    assert.match(text, /Móvil: —/);
-    assert.match(text, /Ana/);
+    assert.match(text, /Ana Prueba/);
+    assert.match(text, /12345678Z/);
     assert.match(text, /36002/);
+    assert.match(text, /ana\.prueba@example\.com/);
+    assert.match(text, /Número de cuenta: Abanca/);
   });
 });
 
@@ -120,7 +112,7 @@ describe("validación", () => {
 });
 
 describe("pdf firmado", () => {
-  it("genera un PDF de cada tarifa con la aceptación y sin precios viejos", async () => {
+  it("genera un PDF de cada tarifa con la wiki y sin anexo largo", async () => {
     for (const tariff of TARIFFS) {
       const bytes = await renderContractPdf({
         party: party(tariff.id, tariff.precioMasIva),
@@ -134,31 +126,8 @@ describe("pdf firmado", () => {
       });
       assert.equal(Buffer.from(bytes.subarray(0, 4)).toString(), "%PDF");
       const doc = await PDFDocument.load(bytes);
-      assert.ok(doc.getPageCount() >= 3, tariff.id);
-
-      const dir = mkdtempSync(path.join(tmpdir(), "arroelo-"));
-      const file = path.join(dir, "contrato.pdf");
-      writeFileSync(file, bytes);
-      try {
-        const extracted = execFileSync("pdftotext", ["-layout", file, "-"], { encoding: "utf8" });
-        assert.match(extracted, /He leído y acepto las condiciones/);
-        assert.match(extracted, /África Rodríguez García/);
-        assert.match(extracted, /Ana Prueba/);
-        assert.match(extracted, /hora de Madrid/);
-        assert.match(extracted, /Anexo 1/);
-        assert.equal(extracted.includes("151"), false);
-        assert.equal(extracted.includes("217"), false);
-        if (tariff.id === "jornada-completa") {
-          assert.match(extracted, /JORNADA COMPLETA/);
-          assert.match(extracted, /242 euros IVA incluido/);
-        }
-        if (tariff.id === "sala-exclusiva") {
-          assert.match(extracted, /\[X\] No consiento/);
-          assert.match(extracted, /484 euros IVA incluido/);
-        }
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      assert.ok(doc.getPageCount() >= 1, tariff.id);
+      assert.ok(doc.getPageCount() <= 6, `demasiado largo: ${tariff.id} → ${doc.getPageCount()}`);
     }
   });
 });

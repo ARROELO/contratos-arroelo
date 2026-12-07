@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { formatFirmaStamp } from "@/lib/contract";
+import { attemptPendingDeliveries, deliverySummaryFor } from "@/lib/deliver";
 import { pngFromDataUrl, renderContractPdf } from "@/lib/pdf";
+import { enqueueContractDelivery } from "@/lib/outbox";
 import { listContracts, saveContract, type StoredContract } from "@/lib/store";
 import { ivaIncluido, tariffById } from "@/lib/tariffs";
 import { toReadyContract, type ContractFields } from "@/lib/validate";
@@ -128,8 +130,16 @@ export async function POST(request: Request) {
   };
 
   await saveContract(meta, pdf);
+  await enqueueContractDelivery(meta, pdf);
+  const delivery = await attemptPendingDeliveries();
+  const summary = await deliverySummaryFor(meta);
+
   return NextResponse.json({
     contract: meta,
     downloadUrl: `/api/contratos/${id}`,
+    delivery: {
+      ...summary,
+      attempts: delivery.filter((item) => item.id.startsWith(id)),
+    },
   });
 }

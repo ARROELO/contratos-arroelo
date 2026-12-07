@@ -202,7 +202,7 @@ function drawSignatures(
   const size = 10;
   const coworker = `${party.nombre} ${party.apellido}`.trim();
 
-  current.page.drawText("Coworker", {
+  current.page.drawText("Persona firmante", {
     x: MARGIN_X,
     y: current.y - size,
     size,

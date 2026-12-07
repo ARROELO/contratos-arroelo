@@ -63,7 +63,7 @@ export function ContractDocument({
           return (
             <div key={index} className="my-6 grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-ink/10 bg-fog p-4">
-                <p className="text-sm font-semibold tracking-wide uppercase">Coworker</p>
+                <p className="text-sm font-semibold tracking-wide uppercase">Persona firmante</p>
                 {signatureUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={signatureUrl} alt="Firma dibujada" className="mt-3 h-20 w-full object-contain" />

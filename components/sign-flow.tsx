@@ -128,7 +128,7 @@ export function SignFlow() {
       <p className="text-sm font-medium tracking-wide text-terracotta-deep uppercase">Coworking en Pontevedra</p>
       <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-5xl">Firma tu contrato</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/80">
-        Rellena tus datos, elige tarifa, lee el contrato y el manual de uso, y firma.
+        Rellena tus datos, elige tarifa, lee el contrato y firma. El manual de uso está en la wiki de Arroelo.
       </p>
 
       <section className="mt-8" aria-labelledby="datos-titulo">
@@ -250,7 +250,7 @@ export function SignFlow() {
 
       <section id="contrato" className="mt-10" aria-labelledby="contrato-titulo">
         <h2 id="contrato-titulo" className="font-serif text-2xl text-ink">
-          Contrato y manual de uso
+          Contrato
         </h2>
         {blocks ? (
           <div className="mt-4 rounded-2xl bg-paper px-4 py-6 shadow-sm ring-1 ring-ink/10 sm:px-8">
@@ -289,7 +289,7 @@ export function SignFlow() {
             aria-label="He leído y acepto las condiciones"
           />
           <span className="text-base leading-snug">
-            He leído y acepto las condiciones del contrato y del anexo Manual de uso.
+            He leído y acepto las condiciones del contrato y el Manual de uso de la wiki de Arroelo.
           </span>
         </label>
         {showErrors && !acepta ? (
@@ -306,7 +306,7 @@ export function SignFlow() {
             className="mt-0.5 size-5"
           />
           <span className="text-sm leading-relaxed text-ink/80">
-            No consiento la utilización de imágenes en las que yo pueda aparecer para los fines descritos en el anexo.
+            No consiento la utilización de imágenes en las que yo pueda aparecer para los fines descritos en el contrato.
             Esta casilla es opcional.
           </span>
         </label>
@@ -354,16 +354,13 @@ export function SignFlow() {
             <CardHeader>
               <CardTitle>Contrato firmado</CardTitle>
               <CardDescription>
-                Quedó registrada la aceptación, la firma y la fecha: {signed.fechaFirma}. El PDF está en este
-                ordenador.
+                Quedó registrada la aceptación, la firma y la fecha: {signed.fechaFirma}. El PDF se guarda en Google
+                Drive (Contratos firmados online) y se envía por correo con los datos de ingreso.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 sm:flex-row">
               <a href={signed.downloadUrl} className={cn(buttonVariants(), "h-11 px-4")}>
                 Descargar PDF
-              </a>
-              <a href="/archivo" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
-                Ver el archivo
               </a>
             </CardContent>
           </Card>

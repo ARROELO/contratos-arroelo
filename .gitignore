@@ -43,3 +43,5 @@ next-env.d.ts
 # contratos firmados en local
 /data/contratos/*
 !/data/contratos/.gitkeep
+/data/outbox/
+/data/drive-pending/
