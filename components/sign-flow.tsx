@@ -119,11 +119,6 @@ export function SignFlow() {
     }
   }
 
-  const missing: string[] = [];
-  if (!ready) missing.push("completar los datos y la tarifa");
-  if (!acepta) missing.push("marcar que has leído y aceptas las condiciones");
-  if (!hasSignature) missing.push("dibujar la firma o escribir tu nombre");
-
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
       <p className="text-sm font-medium tracking-wide text-terracotta-deep uppercase">Coworking en Pontevedra</p>
@@ -335,15 +330,11 @@ export function SignFlow() {
               setSigned(null);
             }}
           />
-          <p className="text-sm text-muted-foreground">Hace falta el dibujo, el nombre escrito, o los dos.</p>
           {showErrors && !hasSignature ? (
             <p className="mt-2 text-sm text-destructive">Dibuja la firma o escribe tu nombre.</p>
           ) : null}
         </div>
 
-        {missing.length > 0 ? (
-          <p className="mt-4 text-sm text-ink/70">Para firmar falta: {missing.join("; ")}.</p>
-        ) : null}
         {error ? (
           <p className="mt-3 text-sm text-destructive" role="alert">
             {error}
