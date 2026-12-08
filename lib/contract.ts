@@ -44,9 +44,8 @@ export const MANUAL_WIKI_URL = "https://wiki.espacioarroelo.es/";
 
 const SERVICIOS_COMPARTE = [
   "Uso de los puestos de trabajo destinados a trabajo compartido. Se pone a su disposición: mesa de trabajo compartida, silla, y estante en estantería compartida en la sala de trabajo.",
-  "Uso de Salas de reunión: derecho al uso de las Salas.",
+  "Uso de Salas de reunión.",
   "Uso de office.",
-  "Uso de Vestíbulo de Entrada para recepción de clientes.",
   "Uso de Aseo.",
   "Luz.",
   "Agua.",
@@ -61,7 +60,6 @@ const SERVICIOS_COMPARTE = [
 const SERVICIOS_JORNADA = [
   "Uso del puesto de trabajo destinado a trabajo. Se pone a su disposición: una mesa, una silla y como mínimo tres estantes en estantería compartida en la sala de trabajo y uso de estantes en la zona de archivo.",
   "Uso de Salas de reunión: la coworker tiene derecho a 10 horas de uso semanal gratuito.",
-  "Uso de Vestíbulo de Entrada para recepción de clientes.",
   "Uso de Aseos.",
   "Luz.",
   "Agua.",
@@ -210,7 +208,7 @@ export function buildContract(
     },
     {
       kind: "paragraph",
-      text: "Espacio Arroelo Coworking SL quedará exento de responsabilidad en cualquier campo (jurídico, económico, social o de otro tipo) relacionado con los usuarios que utilizan sus instalaciones únicamente como un lugar físico para desarrollar su trabajo. La actividad de cada usuario del coworking es propia y en ningún caso implica a Espacio Arroelo Coworking SL ya que son empresas, organización, personas individuales o jurídicas o de otro tipo con objetos sociales o actividades independientes que nada tienen que ver con Espacio Arroelo Coworking SL.",
+      text: "Espacio Arroelo Coworking SL quedará exento de responsabilidad en cualquier campo (jurídico, económico, social o de otro tipo) relacionado con los coworkers que utilizan sus instalaciones únicamente como un lugar físico para desarrollar su trabajo. La actividad de cada coworker del coworking es propia y en ningún caso implica a Espacio Arroelo Coworking SL ya que son empresas, organización, personas individuales o jurídicas o de otro tipo con objetos sociales o actividades independientes que nada tienen que ver con Espacio Arroelo Coworking SL.",
     },
     { kind: "subheading", text: "Undécima. Causas de resolución del contrato" },
     {

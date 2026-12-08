@@ -1,4 +1,31 @@
 import type { ContractBlock } from "@/lib/contract";
+import { MANUAL_WIKI_URL } from "@/lib/contract";
+
+function LinkedText({ text }: { text: string }) {
+  if (!text.includes(MANUAL_WIKI_URL) && !text.includes("wiki.espacioarroelo.es")) {
+    return <>{text}</>;
+  }
+  const parts = text.split(/(https:\/\/wiki\.espacioarroelo\.es\/?)/g);
+  return (
+    <>
+      {parts.map((part, index) =>
+        /^https:\/\/wiki\.espacioarroelo\.es\/?$/.test(part) ? (
+          <a
+            key={index}
+            href={MANUAL_WIKI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-terracotta-deep underline underline-offset-2 hover:text-ink"
+          >
+            {part}
+          </a>
+        ) : (
+          <span key={index}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
 
 export function ContractDocument({
   blocks,
@@ -47,7 +74,7 @@ export function ContractDocument({
           return (
             <p key={index} className="my-1 pl-4">
               <span className="mr-2 text-terracotta-deep">•</span>
-              {block.text}
+              <LinkedText text={block.text} />
             </p>
           );
         }
@@ -83,7 +110,7 @@ export function ContractDocument({
         }
         return (
           <p key={index} className="my-2">
-            {block.text}
+            <LinkedText text={block.text} />
           </p>
         );
       })}

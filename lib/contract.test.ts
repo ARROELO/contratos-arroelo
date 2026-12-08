@@ -63,6 +63,8 @@ describe("texto del contrato", () => {
     assert.match(text, /B 94079670/);
     assert.match(text, /África Rodríguez García/);
     assert.match(text, /trabajo compartido/);
+    assert.equal(text.includes("derecho al uso de las Salas"), false);
+    assert.equal(text.includes("Vestíbulo de Entrada"), false);
     assert.equal(text.includes("5 horas de uso semanal gratuito"), false);
     assert.equal(text.includes("ADSL"), false);
     assert.match(text, /Internet/);
@@ -74,6 +76,9 @@ describe("texto del contrato", () => {
     assert.equal(text.includes("484 euros"), false);
     assert.match(text, /Quinta\. Servicios incluidos/);
     assert.match(text, /15 hojas/);
+    assert.match(text, /los coworkers que utilizan/);
+    assert.match(text, /cada coworker del coworking/);
+    assert.equal(text.includes("los usuarios que utilizan"), false);
   });
 
   it("adapta la cláusula de servicios en jornada completa", () => {
