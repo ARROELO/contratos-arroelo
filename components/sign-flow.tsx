@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState, type InputHTMLAttributes } from "react";
 import { ContractDocument } from "@/components/contract-document";
 import { SignaturePad } from "@/components/signature-pad";
@@ -121,10 +122,20 @@ export function SignFlow() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-      <p className="text-sm font-medium tracking-wide text-terracotta-deep uppercase">Coworking en Pontevedra</p>
+      <div className="mb-8">
+        <Image
+          src="/logo-espacio-arroelo.png"
+          alt="Espacio Arroelo · Coworking Pontevedra"
+          width={840}
+          height={481}
+          priority
+          className="h-auto w-40 sm:w-52"
+        />
+      </div>
+      <p className="text-sm font-medium tracking-wide text-terracotta-deep uppercase">Espacio Arroelo</p>
       <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-5xl">Firma tu contrato</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/80">
-        Rellena tus datos, elige tarifa, lee el contrato y firma. El manual de uso está en la wiki de Arroelo.
+        Rellena tus datos, elige tarifa, lee el contrato y firma.
       </p>
 
       <section className="mt-8" aria-labelledby="datos-titulo">
