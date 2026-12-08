@@ -21,6 +21,7 @@ export function signedContractEmail(meta: StoredContract): {
   body: string;
 } {
   const nombre = `${meta.nombre} ${meta.apellido}`.trim();
+  const tarifa = tariffById(meta.tarifaId)?.nombre ?? meta.tarifaNombre;
   return {
     to: meta.email,
     from: FROM_EMAIL,
@@ -30,6 +31,16 @@ export function signedContractEmail(meta: StoredContract): {
       "",
       "Adjuntamos el PDF de tu contrato de prestación de servicios de coworking con Espacio Arroelo, firmado el " +
         `${meta.fechaFirma}.`,
+      "",
+      "Para el ingreso mensual, dentro de los cinco primeros días hábiles de cada mes, usa esta cuenta:",
+      "",
+      `• Titular: ${BANK_ACCOUNT.titular}`,
+      `• CIF: ${BANK_ACCOUNT.cif}`,
+      `• Número de cuenta: ${BANK_ACCOUNT.iban}`,
+      "",
+      `Concepto sugerido: ${nombre} — ${tarifa}`,
+      "",
+      "Se exige factura acreditativa del pago.",
       "",
       "Si tienes cualquier duda, responde a este correo o escríbenos a info@espacioarroelo.es.",
       "",
