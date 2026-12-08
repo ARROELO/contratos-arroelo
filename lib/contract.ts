@@ -271,13 +271,7 @@ export function buildContract(
     },
     {
       kind: "paragraph",
-      text: "Espacio Arroelo Coworking SL podrá realizar fotografías y/o vídeos de las actividades del espacio para su difusión en web, blog y redes sociales. La coworker que no esté conforme con este uso de imágenes en las que pueda aparecer deberá marcar la casilla siguiente.",
-    },
-    {
-      kind: "check",
-      label:
-        "No consiento la utilización de imágenes en las que yo pueda aparecer para los fines descritos.",
-      checked: options.record?.noConsienteImagenes ?? false,
+      text: "Espacio Arroelo Coworking SL podrá realizar fotografías y/o vídeos de las actividades del espacio para su difusión en web, blog y redes sociales. La coworker que no esté conforme con este uso de imágenes en las que pueda aparecer podrá indicarlo al firmar.",
     },
     { kind: "heading", text: "Manual de uso" },
     {
