@@ -82,6 +82,20 @@ Tarifas de [espacioarroelo.es/tarifas](https://www.espacioarroelo.es/tarifas) (d
 | Media jornada de mañana (8:00–15:00) | 110 € / mes | 133,10 € / mes |
 | Media jornada de tarde (15:00–22:00) | 100 € / mes | 121 € / mes |
 
+## Despliegue (Cloudflare / servidor)
+
+Repo: [github.com/ARROELO/contratos-arroelo](https://github.com/ARROELO/contratos-arroelo)
+
+1. Clona el repo e instala dependencias (`npm install`).
+2. Configura las variables de entorno en el hosting (nunca en git). Mínimo:
+   - `EMAIL_USER`, `EMAIL_PASS` — SMTP Gmail / Workspace
+   - `EMAIL_FROM` — opcional (`info@espacioarroelo.es`)
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` — Drive
+3. Build y arranque: `npm run build` y `npm start` (puerto por defecto de Next, o el que fije el hosting).
+4. El PDF y la cola viven en disco (`data/`). En Cloudflare Workers/Pages el filesystem no persiste: hace falta un entorno con disco (p. ej. Cloudflare Containers, VPS o similar) o adaptar el almacén.
+
+Los secretos reales (`.env.local`, carpeta `secrets/`) no van en el repositorio; pásalos fuera de banda a quien despliegue.
+
 ## Comprobar
 
 ```bash
