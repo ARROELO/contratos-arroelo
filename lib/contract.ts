@@ -273,11 +273,6 @@ export function buildContract(
       kind: "paragraph",
       text: "Espacio Arroelo Coworking SL podrá realizar fotografías y/o vídeos de las actividades del espacio para su difusión en web, blog y redes sociales. La coworker que no esté conforme con este uso de imágenes en las que pueda aparecer podrá indicarlo al firmar.",
     },
-    { kind: "heading", text: "Manual de uso" },
-    {
-      kind: "paragraph",
-      text: `Las normas de uso del espacio están publicadas y actualizadas en ${MANUAL_WIKI_URL}. La coworker declara conocerlas y se compromete a respetarlas.`,
-    },
     { kind: "signatures" },
     {
       kind: "paragraph",
