@@ -2,29 +2,57 @@
 /**
  * Obtiene GOOGLE_REFRESH_TOKEN para subir PDFs a Drive.
  *
- * 1. En Google Cloud Console (mismo proyecto / cuenta coworking):
- *    - Activa «Google Drive API»
- *    - Credenciales → Crear credenciales → ID de cliente OAuth
- *    - Tipo: «Aplicación de escritorio»
- * 2. Exporta CLIENT_ID y CLIENT_SECRET y ejecuta:
- *    GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... node scripts/google-drive-oauth.mjs
- * 3. Abre la URL, inicia sesión con coworkingpontevedra@gmail.com, autoriza Drive.
- * 4. Pega el código en la terminal.
- * 5. Copia el refresh_token a .env.local
+ * Uso con el JSON que descarga Google Cloud:
+ *   node scripts/google-drive-oauth.mjs secrets/google-oauth-client.json
+ *
+ * O con variables:
+ *   GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... node scripts/google-drive-oauth.mjs
  */
 import http from "node:http";
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { URL } from "node:url";
 
-const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
-const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+function loadClient(jsonPath) {
+  const raw = JSON.parse(readFileSync(jsonPath, "utf8"));
+  const block = raw.installed || raw.web || raw;
+  const clientId = block.client_id;
+  const clientSecret = block.client_secret;
+  if (!clientId || !clientSecret) {
+    throw new Error(`No encuentro client_id/client_secret en ${jsonPath}`);
+  }
+  return { clientId, clientSecret, jsonPath };
+}
+
+const argPath = process.argv[2];
+let clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+let clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+let sourceLabel = "env";
+
+if (argPath) {
+  const resolved = path.resolve(argPath);
+  if (!existsSync(resolved)) {
+    console.error(`No existe el archivo: ${resolved}`);
+    process.exit(1);
+  }
+  const loaded = loadClient(resolved);
+  clientId = loaded.clientId;
+  clientSecret = loaded.clientSecret;
+  sourceLabel = resolved;
+}
+
+if (!clientId || !clientSecret) {
+  console.error(`Uso:
+  node scripts/google-drive-oauth.mjs secrets/google-oauth-client.json
+
+O:
+  GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... node scripts/google-drive-oauth.mjs`);
+  process.exit(1);
+}
+
 const port = Number(process.env.OAUTH_PORT || 53682);
 const redirectUri = `http://127.0.0.1:${port}/oauth2callback`;
 const scope = encodeURIComponent("https://www.googleapis.com/auth/drive.file");
-
-if (!clientId || !clientSecret) {
-  console.error("Falta GOOGLE_CLIENT_ID o GOOGLE_CLIENT_SECRET en el entorno.");
-  process.exit(1);
-}
 
 const authUrl =
   `https://accounts.google.com/o/oauth2/v2/auth` +
@@ -35,11 +63,12 @@ const authUrl =
   `&access_type=offline` +
   `&prompt=consent`;
 
-console.log("\n1) En Google Cloud, añade este redirect URI al cliente OAuth:");
+console.log(`\nCliente leído desde: ${sourceLabel}`);
+console.log("\n1) En Google Cloud → tu cliente OAuth → URIs de redirección autorizados, añade:");
 console.log(`   ${redirectUri}`);
-console.log("\n2) Abre esta URL con la cuenta coworking:\n");
+console.log("\n2) Abre esta URL e inicia sesión con coworkingpontevedra@gmail.com:\n");
 console.log(authUrl);
-console.log("\n3) Esperando el código en el navegador…\n");
+console.log("\n3) Esperando el callback en el navegador…\n");
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -79,15 +108,49 @@ const server = http.createServer(async (req, res) => {
       process.exit(1);
     }
 
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    res.end("<p>Listo. Ya puedes cerrar esta pestaña y mirar la terminal.</p>");
+    const envBlock = [
+      `GOOGLE_CLIENT_ID=${clientId}`,
+      `GOOGLE_CLIENT_SECRET=${clientSecret}`,
+      `GOOGLE_REFRESH_TOKEN=${json.refresh_token || ""}`,
+      "",
+    ].join("\n");
 
-    console.log("\nPega esto en .env.local:\n");
-    console.log(`GOOGLE_CLIENT_ID=${clientId}`);
-    console.log(`GOOGLE_CLIENT_SECRET=${clientSecret}`);
-    console.log(`GOOGLE_REFRESH_TOKEN=${json.refresh_token || "(no vino refresh_token; repite con prompt=consent)"}`);
-    if (json.access_token) {
-      console.log(`# access token temporal (opcional):\n# GOOGLE_ACCESS_TOKEN=${json.access_token}`);
+    const secretsDir = path.join(process.cwd(), "secrets");
+    mkdirSync(secretsDir, { recursive: true });
+    const outPath = path.join(secretsDir, "google-drive.env");
+    writeFileSync(outPath, envBlock, { mode: 0o600 });
+
+    // Merge into .env.local without printing secrets again in full if possible
+    const envLocal = path.join(process.cwd(), ".env.local");
+    let existing = "";
+    if (existsSync(envLocal)) existing = readFileSync(envLocal, "utf8");
+    const lines = existing.split("\n").filter((line) => {
+      return (
+        !line.startsWith("GOOGLE_CLIENT_ID=") &&
+        !line.startsWith("GOOGLE_CLIENT_SECRET=") &&
+        !line.startsWith("GOOGLE_REFRESH_TOKEN=") &&
+        !line.startsWith("GOOGLE_ACCESS_TOKEN=")
+      );
+    });
+    while (lines.length && lines[lines.length - 1] === "") lines.pop();
+    writeFileSync(envLocal, `${lines.join("\n")}${lines.length ? "\n\n" : ""}${envBlock}`, {
+      mode: 0o600,
+    });
+
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(
+      "<p><strong>Listo.</strong> Tokens guardados en <code>secrets/google-drive.env</code> y <code>.env.local</code>. Ya puedes cerrar esta pestaña.</p>"
+    );
+
+    console.log("\nOK. Guardado en:");
+    console.log(`  ${outPath}`);
+    console.log("  .env.local");
+    if (!json.refresh_token) {
+      console.log(
+        "\nAviso: Google no devolvió refresh_token. Revoca el acceso de la app en la cuenta y vuelve a ejecutar con prompt=consent."
+      );
+    } else {
+      console.log("\nCopia también esas tres variables al env de tu deploy/VPS.");
     }
     console.log("");
     server.close();
