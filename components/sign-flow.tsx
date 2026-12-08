@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState, type InputHTMLAttributes } from "react";
 import { ContractDocument } from "@/components/contract-document";
 import { SignaturePad } from "@/components/signature-pad";
@@ -123,13 +122,13 @@ export function SignFlow() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
       <div className="mb-8">
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src="/logo-espacio-arroelo.png"
           alt="Espacio Arroelo · Coworking Pontevedra"
-          width={840}
-          height={481}
-          priority
-          className="h-auto w-40 sm:w-52"
+          width={1025}
+          height={588}
+          className="h-auto w-40 bg-transparent sm:w-52"
         />
       </div>
       <h1 className="font-serif text-3xl leading-tight text-ink sm:text-5xl">Tu plaza en Arroelo</h1>
