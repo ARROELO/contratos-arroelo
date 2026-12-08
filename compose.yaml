@@ -2,6 +2,9 @@
 services:
   web:
     build: .
+    # Corre como el usuario host anceu (uid 1001 en anceu-vps), dueño de ./data,
+    # para que pueda escribir contratos/colas sin abrir permisos al resto del servidor.
+    user: "1001:1001"
     ports: ["127.0.0.1:8117:4317"]
     env_file: .env
     restart: unless-stopped
