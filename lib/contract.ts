@@ -274,12 +274,6 @@ export function buildContract(
       text: "Espacio Arroelo Coworking SL podrá realizar fotografías y/o vídeos de las actividades del espacio para su difusión en web, blog y redes sociales. La coworker que no esté conforme con este uso de imágenes en las que pueda aparecer podrá indicarlo al firmar.",
     },
     { kind: "signatures" },
-    {
-      kind: "paragraph",
-      text: options.record
-        ? `Persona firmante: ${nombreCompleto || "_______________"}. Espacio Arroelo: África Rodríguez García. Fecha: ${options.record.fecha}.`
-        : `Persona firmante: ${nombreCompleto || "_______________"}. Espacio Arroelo: África Rodríguez García. La fecha se añade al firmar.`,
-    },
   ];
 
   void options.aceptaMarcada;
