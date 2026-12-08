@@ -10,8 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { buildContract } from "@/lib/contract";
 import {
-  formatPrecioClausula,
-  formatPrecioWeb,
+  formatPrecioIvaIncluido,
   isTariffId,
   parsePrecio,
   TARIFFS,
@@ -197,7 +196,7 @@ export function SignFlow() {
           Tarifa
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink/70">
-          Precios de espacioarroelo.es en diciembre de 2026. El IVA es el 21 %.
+          Precios de espacioarroelo.es en diciembre de 2026, con IVA incluido.
         </p>
         <div className="mt-4 grid gap-3" role="radiogroup" aria-label="Tarifa">
           {TARIFFS.map((tariff) => {
@@ -218,7 +217,9 @@ export function SignFlow() {
               >
                 <span className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-serif text-lg text-ink">{tariff.nombre}</span>
-                  <span className="font-medium text-terracotta-deep">{formatPrecioWeb(tariff.precioMasIva)}</span>
+                  <span className="font-medium text-terracotta-deep">
+                    {formatPrecioIvaIncluido(tariff.precioMasIva)} / mes
+                  </span>
                 </span>
                 <span className="mt-1 block text-sm leading-relaxed text-ink/70">{tariff.resumen}</span>
               </button>
@@ -230,7 +231,7 @@ export function SignFlow() {
         ) : null}
 
         <div className="mt-5 max-w-sm">
-          <Label htmlFor="precio">Precio (+ IVA, al mes)</Label>
+          <Label htmlFor="precio">Precio al mes (sin IVA)</Label>
           <Input
             id="precio"
             inputMode="decimal"
@@ -241,7 +242,9 @@ export function SignFlow() {
             placeholder="200"
           />
           {parsePrecio(fields.precio) != null ? (
-            <p className="mt-2 text-sm text-ink">En el contrato: {formatPrecioClausula(parsePrecio(fields.precio)!)}.</p>
+            <p className="mt-2 font-medium text-ink">
+              Precio final: {formatPrecioIvaIncluido(parsePrecio(fields.precio)!)} / mes
+            </p>
           ) : null}
           {drift ? <p className="mt-2 text-sm text-terracotta-deep">{drift}</p> : null}
           {showErrors && errors.precio ? <p className="mt-2 text-sm text-destructive">{errors.precio}</p> : null}
