@@ -1,0 +1,10 @@
+# contratos.espacioarroelo.es — puerto host 8117
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:8117:4317"]
+    env_file: .env
+    restart: unless-stopped
+    mem_limit: 1g
+    volumes:
+      - ./data:/app/data
