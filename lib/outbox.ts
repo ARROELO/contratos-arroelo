@@ -72,10 +72,10 @@ export async function enqueueContractDelivery(
       meta,
     };
 
+    // Un solo correo: PDF + datos de ingreso (IBAN). Drive aparte.
     const items: OutboxItem[] = [
       { ...base, id: `${meta.id}-drive`, kind: "drive" },
       { ...base, id: `${meta.id}-email-pdf`, kind: "email-pdf" },
-      { ...base, id: `${meta.id}-email-pago`, kind: "email-pago-draft", pdfFile: undefined },
     ];
 
     for (const item of items) {

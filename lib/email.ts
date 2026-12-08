@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { BANK_ACCOUNT } from "@/lib/contract";
 import { formatPrecioClausula, tariffById } from "@/lib/tariffs";
 import type { StoredContract } from "@/lib/store";
@@ -84,13 +85,66 @@ export function paymentDraftEmail(meta: StoredContract): {
   };
 }
 
-/** Sin SMTP en el proyecto: la bandeja data/outbox se procesa con Gmail coworking. */
-export async function trySendSmtp(_input: {
+function smtpConfigured(): { user: string; pass: string } | null {
+  const user = process.env.EMAIL_USER?.trim() || process.env.GMAIL_USER?.trim();
+  const pass = process.env.EMAIL_PASS?.trim() || process.env.GMAIL_APP_PASSWORD?.trim();
+  if (!user || !pass) return null;
+  return { user, pass };
+}
+
+/** Envía por SMTP de Gmail (smtp.gmail.com:587). Hace falta contraseña de aplicación. */
+export async function trySendSmtp(input: {
   to: string;
   from: string;
   subject: string;
   body: string;
   attachments?: { filename: string; content: Buffer; contentType: string }[];
-}): Promise<{ sent: boolean; reason?: string }> {
-  return { sent: false, reason: "Sin SMTP configurado; queda en bandeja de salida local." };
+}): Promise<{ sent: boolean; reason?: string; messageId?: string }> {
+  const auth = smtpConfigured();
+  if (!auth) {
+    return {
+      sent: false,
+      reason:
+        "Falta EMAIL_USER y EMAIL_PASS (o GMAIL_USER y GMAIL_APP_PASSWORD) en el entorno.",
+    };
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST?.trim() || "smtp.gmail.com",
+      port: Number(process.env.EMAIL_PORT || 587),
+      secure: false,
+      auth: {
+        user: auth.user,
+        pass: auth.pass,
+      },
+    });
+
+    const preferredFrom = process.env.EMAIL_FROM?.trim() || input.from;
+    const fromAddress = preferredFrom.includes("@")
+      ? `"Espacio Arroelo" <${preferredFrom}>`
+      : `"Espacio Arroelo" <${auth.user}>`;
+
+    const info = await transporter.sendMail({
+      from: fromAddress,
+      replyTo: preferredFrom.includes("@") ? preferredFrom : auth.user,
+      to: input.to,
+      subject: input.subject,
+      text: input.body,
+      attachments: input.attachments?.map((file) => ({
+        filename: file.filename,
+        content: file.content,
+        contentType: file.contentType,
+      })),
+    });
+
+    return { sent: true, messageId: info.messageId };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Error SMTP";
+    return { sent: false, reason: message };
+  }
+}
+
+export function isSmtpConfigured(): boolean {
+  return smtpConfigured() != null;
 }

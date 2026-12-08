@@ -29,12 +29,21 @@ Carpetas en la cuenta coworking:
 
 Con OAuth en `.env.local` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` o `GOOGLE_ACCESS_TOKEN`) la subida es directa. Sin eso, el PDF queda en `data/outbox/` / `data/drive-pending/` para subirlo con la cuenta coworking conectada.
 
-## Correo
+## Correo (SMTP Gmail)
 
-- PDF firmado → correo a la persona firmante.
-- Borrador con IBAN Abanca `ES65 2080 5401 5530 4019 6006` para el ingreso.
+Al firmar se envía **un correo** a la persona firmante desde `info@espacioarroelo.es` (o el alias configurado) con:
 
-Opcional SMTP: `EMAIL_USER`, `EMAIL_PASS` (y si hace falta `EMAIL_HOST`). Sin SMTP, los envíos quedan en la bandeja `data/outbox/` y se procesan con la cuenta Gmail coworking.
+- el PDF del contrato
+- el IBAN Abanca `ES65 2080 5401 5530 4019 6006` para el ingreso
+
+Copia `.env.example` a `.env.local` y rellena:
+
+```bash
+EMAIL_USER=coworkingpontevedra@gmail.com
+EMAIL_PASS=contraseña-de-aplicacion
+```
+
+Hace falta una **contraseña de aplicación** de Google (cuenta con 2FA), no la contraseña normal. Sin esas variables, el mail queda en `data/outbox/` pendiente.
 
 ## Contrato
 
