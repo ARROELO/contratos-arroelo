@@ -22,12 +22,36 @@ Abre [http://127.0.0.1:4317](http://127.0.0.1:4317).
 
 ## Google Drive
 
-Carpetas en la cuenta coworking:
+Al firmar, el PDF se sube a la cuenta coworking:
 
-- **Contratos firmados online** — id `1j0i7VVySizCYhJ4kAw37Fz9SYv2Y2ZHT`
-- **2026** — id `1Qck-GXFqbsFXBvmm_cr9h-YFT88Xt9-S`
+- **Contratos firmados online** → carpeta del año (p. ej. `2026`)
 
-Con OAuth en `.env.local` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` o `GOOGLE_ACCESS_TOKEN`) la subida es directa. Sin eso, el PDF queda en `data/outbox/` / `data/drive-pending/` para subirlo con la cuenta coworking conectada.
+### Cómo conectarlo (una vez)
+
+1. En [Google Cloud Console](https://console.cloud.google.com/) (con `coworkingpontevedra@gmail.com` o un proyecto que esa cuenta pueda usar):
+   - Activa **Google Drive API**
+   - **APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth**
+   - Tipo: **Aplicación de escritorio**
+2. En la máquina donde corre la app:
+
+```bash
+GOOGLE_CLIENT_ID=tu-client-id \
+GOOGLE_CLIENT_SECRET=tu-client-secret \
+npm run drive:oauth
+```
+
+3. Abre la URL, inicia sesión con la cuenta **coworking**, acepta el acceso a Drive.
+4. Copia a `.env.local` lo que imprime el script:
+
+```bash
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REFRESH_TOKEN=...
+```
+
+5. Reinicia `npm run dev` / el servicio.
+
+Sin esas variables, el PDF se guarda en `data/drive-pending/` y no sube solo.
 
 ## Correo (SMTP Gmail)
 

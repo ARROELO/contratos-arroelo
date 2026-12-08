@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "tsx --test lib/contract.test.ts",
     "outbox:watch": "node scripts/watch-outbox.mjs",
-    "outbox:status": "node scripts/watch-outbox.mjs --once"
+    "outbox:status": "node scripts/watch-outbox.mjs --once",
+    "drive:oauth": "node scripts/google-drive-oauth.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
