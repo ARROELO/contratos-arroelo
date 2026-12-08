@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo, useState, type InputHTMLAttributes } from "react";
+import { useEffect, useMemo, useState, type InputHTMLAttributes } from "react";
 import { ContractDocument } from "@/components/contract-document";
 import { SignaturePad } from "@/components/signature-pad";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { buildContract } from "@/lib/contract";
+import { BANK_ACCOUNT, buildContract } from "@/lib/contract";
 import {
   formatAmount,
   formatPrecioWeb,
@@ -32,7 +32,12 @@ const EMPTY: ContractFields = {
   tarifaId: "",
 };
 
-type Signed = { downloadUrl: string; fechaFirma: string };
+type Signed = {
+  downloadUrl: string;
+  fechaFirma: string;
+  email: string;
+  nombre: string;
+};
 
 export function SignFlow() {
   const [fields, setFields] = useState<ContractFields>(EMPTY);
@@ -111,12 +116,71 @@ export function SignFlow() {
         setError(data.error ?? "No se ha podido firmar el contrato.");
         return;
       }
-      setSigned({ downloadUrl: data.downloadUrl, fechaFirma: data.contract.fechaFirma });
+      setSigned({
+        downloadUrl: data.downloadUrl,
+        fechaFirma: data.contract.fechaFirma,
+        email: ready.email,
+        nombre: ready.nombre,
+      });
     } catch {
       setError("No hay conexión con la aplicación local. Comprueba que sigue en marcha.");
     } finally {
       setSubmitting(false);
     }
+  }
+
+  useEffect(() => {
+    if (!signed) return;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [signed]);
+
+  if (signed) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+        <div className="mb-8">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo-espacio-arroelo.png"
+            alt="Espacio Arroelo · Coworking Pontevedra"
+            width={1025}
+            height={588}
+            className="h-auto w-40 bg-transparent sm:w-52"
+          />
+        </div>
+        <p className="text-sm font-medium tracking-wide text-terracotta-deep uppercase">Todo listo</p>
+        <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-5xl">
+          Gracias, {signed.nombre}
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/80">
+          Tu contrato ya está firmado. En unos minutos recibirás un correo en{" "}
+          <span className="font-medium text-ink">{signed.email}</span> con el PDF y los pasos para hacer el
+          primer ingreso.
+        </p>
+
+        <section className="mt-8 max-w-2xl" aria-labelledby="siguientes-pasos">
+          <h2 id="siguientes-pasos" className="font-serif text-2xl text-ink">
+            Qué ocurre ahora
+          </h2>
+          <ol className="mt-4 list-decimal space-y-3 pl-5 text-base leading-relaxed text-ink/80">
+            <li>Revisa el email con tu contrato firmado.</li>
+            <li>
+              Realiza el primer pago a la cuenta Abanca{" "}
+              <span className="font-medium text-ink">{BANK_ACCOUNT.iban.replace(/^Abanca\s+/, "")}</span>, a
+              nombre de {BANK_ACCOUNT.titular}.
+            </li>
+            <li>Guarda el justificante: se exige factura acreditativa del pago.</li>
+          </ol>
+          <p className="mt-4 text-sm leading-relaxed text-ink/60">
+            Firma registrada el {signed.fechaFirma}.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href={signed.downloadUrl} className={cn(buttonVariants(), "h-11 px-4")}>
+              Descargar el PDF
+            </a>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (
@@ -350,26 +414,9 @@ export function SignFlow() {
           </p>
         ) : null}
 
-        {signed ? (
-          <Card className="mt-5">
-            <CardHeader>
-              <CardTitle>Contrato firmado</CardTitle>
-              <CardDescription>
-                Quedó registrada la aceptación, la firma y la fecha: {signed.fechaFirma}. El PDF se guarda en Google
-                Drive (Contratos firmados online) y se envía por correo con los datos de ingreso.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3 sm:flex-row">
-              <a href={signed.downloadUrl} className={cn(buttonVariants(), "h-11 px-4")}>
-                Descargar PDF
-              </a>
-            </CardContent>
-          </Card>
-        ) : (
-          <Button type="button" className="mt-5 h-12 px-5 text-base" disabled={submitting} onClick={() => void submit()}>
-            {submitting ? "Generando el PDF…" : "Firmar y generar el PDF"}
-          </Button>
-        )}
+        <Button type="button" className="mt-5 h-12 px-5 text-base" disabled={submitting} onClick={() => void submit()}>
+          {submitting ? "Generando el PDF…" : "Firmar y generar el PDF"}
+        </Button>
       </section>
     </div>
   );
