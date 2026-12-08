@@ -132,8 +132,7 @@ export function SignFlow() {
           className="h-auto w-40 sm:w-52"
         />
       </div>
-      <p className="text-sm font-medium tracking-wide text-terracotta-deep uppercase">Espacio Arroelo</p>
-      <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-5xl">Firma tu contrato</h1>
+      <h1 className="font-serif text-3xl leading-tight text-ink sm:text-5xl">Firma tu contrato</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/80">
         Rellena tus datos, elige tarifa, lee el contrato y firma.
       </p>
