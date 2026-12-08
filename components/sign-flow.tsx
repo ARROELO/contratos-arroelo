@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState, type InputHTMLAttributes } from "react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState, type InputHTMLAttributes } from "react";
 import { ContractDocument } from "@/components/contract-document";
 import { SignaturePad } from "@/components/signature-pad";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BANK_ACCOUNT, buildContract } from "@/lib/contract";
+import { buildContract } from "@/lib/contract";
+import { GRACIAS_STORAGE_KEY, type GraciasPayload } from "@/lib/gracias";
 import {
   formatAmount,
   formatPrecioWeb,
@@ -32,14 +34,8 @@ const EMPTY: ContractFields = {
   tarifaId: "",
 };
 
-type Signed = {
-  downloadUrl: string;
-  fechaFirma: string;
-  email: string;
-  nombre: string;
-};
-
 export function SignFlow() {
+  const router = useRouter();
   const [fields, setFields] = useState<ContractFields>(EMPTY);
   const [acepta, setAcepta] = useState(false);
   const [noImagen, setNoImagen] = useState(false);
@@ -48,7 +44,6 @@ export function SignFlow() {
   const [showErrors, setShowErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [signed, setSigned] = useState<Signed | null>(null);
 
   const errors = validateFields(fields);
   const ready = toReadyContract(fields);
@@ -77,7 +72,6 @@ export function SignFlow() {
 
   function update<K extends keyof ContractFields>(key: K, value: ContractFields[K]) {
     setFields((current) => ({ ...current, [key]: value }));
-    setSigned(null);
   }
 
   function chooseTariff(id: TariffId) {
@@ -87,13 +81,16 @@ export function SignFlow() {
       tarifaId: id,
       precio: tariff ? String(tariff.precioMasIva) : current.precio,
     }));
-    setSigned(null);
   }
 
   async function submit() {
     setShowErrors(true);
     setError(null);
-    if (submitting || !canSign || !ready) return;
+    if (submitting) return;
+    if (!canSign || !ready) {
+      setError("Revisa los datos, marca la aceptación y añade tu firma para continuar.");
+      return;
+    }
     setSubmitting(true);
     try {
       const response = await fetch("/api/contratos", {
@@ -116,71 +113,23 @@ export function SignFlow() {
         setError(data.error ?? "No se ha podido firmar el contrato.");
         return;
       }
-      setSigned({
+      const payload: GraciasPayload = {
         downloadUrl: data.downloadUrl,
         fechaFirma: data.contract.fechaFirma,
         email: ready.email,
         nombre: ready.nombre,
-      });
+      };
+      try {
+        sessionStorage.setItem(GRACIAS_STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        /* sessionStorage puede fallar en modo estricto; la página de gracias tiene fallback */
+      }
+      router.push("/gracias");
     } catch {
       setError("No hay conexión con la aplicación local. Comprueba que sigue en marcha.");
     } finally {
       setSubmitting(false);
     }
-  }
-
-  useEffect(() => {
-    if (!signed) return;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [signed]);
-
-  if (signed) {
-    return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-        <div className="mb-8">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo-espacio-arroelo.png"
-            alt="Espacio Arroelo · Coworking Pontevedra"
-            width={1025}
-            height={588}
-            className="h-auto w-40 bg-transparent sm:w-52"
-          />
-        </div>
-        <p className="text-sm font-medium tracking-wide text-terracotta-deep uppercase">Todo listo</p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-5xl">
-          Gracias, {signed.nombre}
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/80">
-          Tu contrato ya está firmado. En unos minutos recibirás un correo en{" "}
-          <span className="font-medium text-ink">{signed.email}</span> con el PDF y los pasos para hacer el
-          primer ingreso.
-        </p>
-
-        <section className="mt-8 max-w-2xl" aria-labelledby="siguientes-pasos">
-          <h2 id="siguientes-pasos" className="font-serif text-2xl text-ink">
-            Qué ocurre ahora
-          </h2>
-          <ol className="mt-4 list-decimal space-y-3 pl-5 text-base leading-relaxed text-ink/80">
-            <li>Revisa el email con tu contrato firmado.</li>
-            <li>
-              Realiza el primer pago a la cuenta Abanca{" "}
-              <span className="font-medium text-ink">{BANK_ACCOUNT.iban.replace(/^Abanca\s+/, "")}</span>, a
-              nombre de {BANK_ACCOUNT.titular}.
-            </li>
-            <li>Guarda el justificante: se exige factura acreditativa del pago.</li>
-          </ol>
-          <p className="mt-4 text-sm leading-relaxed text-ink/60">
-            Firma registrada el {signed.fechaFirma}.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href={signed.downloadUrl} className={cn(buttonVariants(), "h-11 px-4")}>
-              Descargar el PDF
-            </a>
-          </div>
-        </section>
-      </div>
-    );
   }
 
   return (
@@ -352,7 +301,6 @@ export function SignFlow() {
             checked={acepta}
             onCheckedChange={(checked) => {
               setAcepta(checked);
-              setSigned(null);
             }}
             className="mt-0.5 size-5"
             aria-label="He leído y acepto las condiciones"
@@ -370,7 +318,6 @@ export function SignFlow() {
             checked={noImagen}
             onCheckedChange={(checked) => {
               setNoImagen(checked);
-              setSigned(null);
             }}
             className="mt-0.5 size-5"
           />
@@ -387,7 +334,6 @@ export function SignFlow() {
             value={nombreEscrito}
             onChange={(event) => {
               setNombreEscrito(event.target.value);
-              setSigned(null);
             }}
             className="mt-2 h-11 text-base"
             placeholder="Tu nombre y apellido"
@@ -400,7 +346,6 @@ export function SignFlow() {
           <SignaturePad
             onChange={(value) => {
               setFirmaPng(value);
-              setSigned(null);
             }}
           />
           {showErrors && !hasSignature ? (
@@ -414,7 +359,12 @@ export function SignFlow() {
           </p>
         ) : null}
 
-        <Button type="button" className="mt-5 h-12 px-5 text-base" disabled={submitting} onClick={() => void submit()}>
+        <Button
+          type="button"
+          className="mt-5 h-12 px-5 text-base"
+          disabled={submitting}
+          onClick={() => void submit()}
+        >
           {submitting ? "Generando el PDF…" : "Firmar y generar el PDF"}
         </Button>
       </section>

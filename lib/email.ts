@@ -1,4 +1,3 @@
-import { createRequire } from "node:module";
 import { BANK_ACCOUNT } from "@/lib/contract";
 import { formatPrecioClausula, tariffById } from "@/lib/tariffs";
 import type { StoredContract } from "@/lib/store";
@@ -85,46 +84,13 @@ export function paymentDraftEmail(meta: StoredContract): {
   };
 }
 
-/**
- * SMTP opcional. Sin EMAIL_USER/EMAIL_PASS (o sin nodemailer) no envía:
- * la bandeja data/outbox se procesa con la cuenta Gmail coworking.
- */
-export async function trySendSmtp(input: {
+/** Sin SMTP en el proyecto: la bandeja data/outbox se procesa con Gmail coworking. */
+export async function trySendSmtp(_input: {
   to: string;
   from: string;
   subject: string;
   body: string;
   attachments?: { filename: string; content: Buffer; contentType: string }[];
 }): Promise<{ sent: boolean; reason?: string }> {
-  const user = process.env.EMAIL_USER?.trim();
-  const pass = process.env.EMAIL_PASS?.trim();
-  if (!user || !pass) {
-    return { sent: false, reason: "Sin EMAIL_USER / EMAIL_PASS; queda en bandeja de salida local." };
-  }
-
-  try {
-    const require = createRequire(import.meta.url);
-    const nodemailer = require("nodemailer") as {
-      createTransport: (opts: Record<string, unknown>) => {
-        sendMail: (opts: Record<string, unknown>) => Promise<unknown>;
-      };
-    };
-    const transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST?.trim() || "smtp.gmail.com",
-      port: Number(process.env.EMAIL_PORT || 587),
-      secure: false,
-      auth: { user, pass },
-    });
-    await transporter.sendMail({
-      from: input.from,
-      to: input.to,
-      subject: input.subject,
-      text: input.body,
-      attachments: input.attachments,
-    });
-    return { sent: true };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Error SMTP";
-    return { sent: false, reason: message };
-  }
+  return { sent: false, reason: "Sin SMTP configurado; queda en bandeja de salida local." };
 }
