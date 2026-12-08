@@ -10,8 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { buildContract } from "@/lib/contract";
 import {
-  formatPrecioIvaIncluido,
+  formatAmount,
+  formatPrecioWeb,
   isTariffId,
+  ivaIncluido,
   parsePrecio,
   TARIFFS,
   type TariffId,
@@ -196,7 +198,7 @@ export function SignFlow() {
           Tarifa
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink/70">
-          Precios de espacioarroelo.es en diciembre de 2026, con IVA incluido.
+          Precios de espacioarroelo.es en diciembre de 2026, sin IVA.
         </p>
         <div className="mt-4 grid gap-3" role="radiogroup" aria-label="Tarifa">
           {TARIFFS.map((tariff) => {
@@ -217,9 +219,7 @@ export function SignFlow() {
               >
                 <span className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-serif text-lg text-ink">{tariff.nombre}</span>
-                  <span className="font-medium text-terracotta-deep">
-                    {formatPrecioIvaIncluido(tariff.precioMasIva)} / mes
-                  </span>
+                  <span className="font-medium text-terracotta-deep">{formatPrecioWeb(tariff.precioMasIva)}</span>
                 </span>
                 <span className="mt-1 block text-sm leading-relaxed text-ink/70">{tariff.resumen}</span>
               </button>
@@ -231,21 +231,19 @@ export function SignFlow() {
         ) : null}
 
         <div className="mt-5 max-w-sm">
-          <Label htmlFor="precio">Precio al mes (sin IVA)</Label>
+          <Label htmlFor="precio-final">Precio al mes (con IVA)</Label>
           <Input
-            id="precio"
-            inputMode="decimal"
-            value={fields.precio}
-            aria-invalid={showErrors && Boolean(errors.precio)}
-            onChange={(event) => update("precio", event.target.value)}
-            className="mt-2 h-11 text-base"
-            placeholder="200"
+            id="precio-final"
+            readOnly
+            value={
+              parsePrecio(fields.precio) != null
+                ? `${formatAmount(ivaIncluido(parsePrecio(fields.precio)!))} € IVA incluido`
+                : ""
+            }
+            placeholder="Elige una tarifa"
+            className="mt-2 h-11 text-base font-medium"
+            aria-label="Precio al mes con IVA incluido"
           />
-          {parsePrecio(fields.precio) != null ? (
-            <p className="mt-2 font-medium text-ink">
-              Precio final: {formatPrecioIvaIncluido(parsePrecio(fields.precio)!)} / mes
-            </p>
-          ) : null}
           {drift ? <p className="mt-2 text-sm text-terracotta-deep">{drift}</p> : null}
           {showErrors && errors.precio ? <p className="mt-2 text-sm text-destructive">{errors.precio}</p> : null}
         </div>
