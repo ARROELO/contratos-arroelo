@@ -59,7 +59,7 @@ const SERVICIOS_COMPARTE = [
 
 const SERVICIOS_JORNADA = [
   "Uso del puesto de trabajo destinado a trabajo. Se pone a su disposición: una mesa, una silla y como mínimo tres estantes en estantería compartida en la sala de trabajo y uso de estantes en la zona de archivo.",
-  "Uso de Salas de reunión: la coworker tiene derecho a 10 horas de uso semanal gratuito.",
+  "Uso de Salas de reunión.",
   "Uso de Aseos.",
   "Luz.",
   "Agua.",

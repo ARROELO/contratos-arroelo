@@ -85,8 +85,9 @@ describe("texto del contrato", () => {
     const text = textOf("jornada-completa", 200);
     assert.match(text, /JORNADA COMPLETA/);
     assert.match(text, /tres estantes/);
-    assert.match(text, /10 horas de uso semanal gratuito/);
+    assert.match(text, /Uso de Salas de reunión/);
     assert.match(text, /30 hojas/);
+    assert.equal(text.includes("10 horas de uso semanal gratuito"), false);
     assert.equal(text.includes("5 horas de uso semanal gratuito"), false);
     assert.equal(text.includes("15 hojas"), false);
     assert.equal(text.includes("200 euros"), false);
