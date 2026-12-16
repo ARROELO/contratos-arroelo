@@ -3,7 +3,7 @@ import { formatFirmaStamp } from "@/lib/contract";
 import { attemptPendingDeliveries, deliverySummaryFor } from "@/lib/deliver";
 import { pngFromDataUrl, renderContractPdf } from "@/lib/pdf";
 import { enqueueContractDelivery } from "@/lib/outbox";
-import { listContracts, saveContract, type StoredContract } from "@/lib/store";
+import { saveContract, type StoredContract } from "@/lib/store";
 import { ivaIncluido, tariffById } from "@/lib/tariffs";
 import { toReadyContract, type ContractFields } from "@/lib/validate";
 
@@ -16,14 +16,6 @@ type SignBody = ContractFields & {
   nombreEscrito?: string | null;
   noConsienteImagenes?: boolean;
 };
-
-export async function GET() {
-  const contracts = await listContracts();
-  return NextResponse.json(
-    { contracts },
-    { headers: { "Cache-Control": "no-store" } }
-  );
-}
 
 export async function POST(request: Request) {
   let body: SignBody;

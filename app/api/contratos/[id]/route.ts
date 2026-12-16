@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isDownloadable } from "@/lib/download-window";
 import { readContractPdf, listContracts } from "@/lib/store";
 
 const ID_RE =
@@ -19,13 +20,16 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
   if (!ID_RE.test(id)) {
     return NextResponse.json({ error: "Contrato no encontrado." }, { status: 404 });
   }
+  const contracts = await listContracts();
+  const meta = contracts.find((item) => item.id === id);
+  if (!meta || !isDownloadable(meta.createdAt, new Date())) {
+    return NextResponse.json({ error: "Contrato no encontrado." }, { status: 404 });
+  }
   const pdf = await readContractPdf(id);
   if (!pdf) {
     return NextResponse.json({ error: "Contrato no encontrado." }, { status: 404 });
   }
-  const contracts = await listContracts();
-  const meta = contracts.find((item) => item.id === id);
-  const filename = pdfName(meta?.apellido ?? "", meta?.nombre ?? "");
+  const filename = pdfName(meta.apellido, meta.nombre);
   return new NextResponse(Buffer.from(pdf), {
     headers: {
       "Content-Type": "application/pdf",

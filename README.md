@@ -96,6 +96,12 @@ Repo: [github.com/ARROELO/contratos-arroelo](https://github.com/ARROELO/contrato
 
 Los secretos reales (`.env.local`, carpeta `secrets/`) no van en el repositorio; pásalos fuera de banda a quien despliegue.
 
+## Rutas de la API
+
+- `GET /api/contratos` ya no existe (405); `POST /api/contratos` sigue siendo la firma.
+- `GET`/`POST /api/outbox` solo responden a llamadas desde el propio servidor (`127.0.0.1`/`localhost` sin cabeceras de proxy o Cloudflare); desde fuera, 404.
+- `GET /api/contratos/[id]` sirve el PDF solo durante las 24 horas siguientes a la firma; después, 404 (la firmante lo tiene en el correo).
+
 ## Comprobar
 
 ```bash
