@@ -61,7 +61,7 @@ export function validateFields(fields: ContractFields): FieldErrors {
     errors.email = "Revisa el email.";
   }
   if (!isTariffId(fields.tarifaId)) {
-    errors.tarifaId = "Elige una de las cuatro tarifas.";
+    errors.tarifaId = "Elige una de las tarifas.";
   }
   if (parsePrecio(fields.precio) == null) {
     errors.precio = "Escribe el precio en euros, sin IVA. Por ejemplo, 200.";

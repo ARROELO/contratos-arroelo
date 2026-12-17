@@ -48,6 +48,33 @@ describe("precios de diciembre de 2026", () => {
     assert.equal(formatPrecioClausula(200), "200 euros + IVA (242 euros IVA incluido)");
     assert.equal(formatPrecioClausula(110), "110 euros + IVA (133,10 euros IVA incluido)");
   });
+
+  it("las cuatro tarifas antiguas no cambian", () => {
+    const antiguas = TARIFFS.slice(0, 4).map((t) => [t.id, t.precioMasIva, t.precioIvaIncluido]);
+    assert.deepEqual(antiguas, [
+      ["jornada-completa", 200, undefined],
+      ["sala-exclusiva", 400, undefined],
+      ["media-manana", 110, undefined],
+      ["media-tarde", 100, undefined],
+    ]);
+  });
+
+  it("la tarifa exclusiva Leroy cuesta 100 € con IVA incluido", () => {
+    const leroy = TARIFFS[TARIFFS.length - 1];
+    assert.equal(leroy.id, "exclusiva-leroy");
+    assert.equal(leroy.nombre, "Tarifa exclusiva Leroy");
+    assert.equal(leroy.resumen, "Tres días a la semana.");
+    assert.equal(leroy.precioMasIva, 82.64);
+    assert.equal(leroy.precioIvaIncluido, 100);
+    assert.equal(ivaIncluido(82.64), 100);
+    assert.equal(formatPrecioClausula(82.64), "82,64 euros + IVA (100 euros IVA incluido)");
+  });
+
+  it("toReadyContract acepta la tarifa Leroy", () => {
+    const ready = toReadyContract({ ...PARTY, precio: "82.64", tarifaId: "exclusiva-leroy" });
+    assert.ok(ready);
+    assert.equal(ready.precioMasIva, 82.64);
+  });
 });
 
 describe("texto del contrato", () => {

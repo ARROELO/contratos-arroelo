@@ -215,7 +215,7 @@ export function SignFlow() {
           Tarifa
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink/70">
-          Precios de espacioarroelo.es en diciembre de 2026, sin IVA.
+          Precios de espacioarroelo.es en diciembre de 2026, sin IVA salvo que se indique.
         </p>
         <div className="mt-4 grid gap-3" role="radiogroup" aria-label="Tarifa">
           {TARIFFS.map((tariff) => {
@@ -236,7 +236,10 @@ export function SignFlow() {
               >
                 <span className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-serif text-lg text-ink">{tariff.nombre}</span>
-                  <span className="font-medium text-terracotta-deep">{formatPrecioWeb(tariff.precioMasIva)}</span>
+                  <span className="font-medium text-terracotta-deep">{tariff.precioIvaIncluido !== undefined
+                      ? `${formatAmount(tariff.precioIvaIncluido)} € IVA incluido / mes`
+                      : formatPrecioWeb(tariff.precioMasIva)}
+                  </span>
                 </span>
                 <span className="mt-1 block text-sm leading-relaxed text-ink/70">{tariff.resumen}</span>
               </button>

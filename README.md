@@ -81,6 +81,7 @@ Tarifas de [espacioarroelo.es/tarifas](https://www.espacioarroelo.es/tarifas) (d
 | Sala exclusiva | 400 € / mes | 484 € / mes |
 | Media jornada de mañana (8:00–15:00) | 110 € / mes | 133,10 € / mes |
 | Media jornada de tarde (15:00–22:00) | 100 € / mes | 121 € / mes |
+| Tarifa exclusiva Leroy (tres días a la semana; no publicada en la web) | 82,64 € / mes | 100 € / mes |
 
 ## Despliegue (Cloudflare / servidor)
 

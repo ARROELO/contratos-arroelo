@@ -6,6 +6,7 @@ export const TARIFF_IDS = [
   "sala-exclusiva",
   "media-manana",
   "media-tarde",
+  "exclusiva-leroy",
 ] as const;
 
 export type TariffId = (typeof TARIFF_IDS)[number];
@@ -16,6 +17,8 @@ export type Tariff = {
   resumen: string;
   /** Euros al mes, antes de IVA. */
   precioMasIva: number;
+  /** Total al mes con IVA cuando es un importe redondo y 1,21 × base no lo da exacto. */
+  precioIvaIncluido?: number;
 };
 
 export const TARIFFS: Tariff[] = [
@@ -47,6 +50,13 @@ export const TARIFFS: Tariff[] = [
       "De 15:00 a 22:00. 8 horas de reserva de sala de reunión a la semana. El puesto no es permanente.",
     precioMasIva: 100,
   },
+  {
+    id: "exclusiva-leroy",
+    nombre: "Tarifa exclusiva Leroy",
+    resumen: "Tres días a la semana.",
+    precioMasIva: 82.64,
+    precioIvaIncluido: 100,
+  },
 ];
 
 export function tariffById(id: string): Tariff | undefined {
@@ -58,6 +68,10 @@ export function isTariffId(id: string): id is TariffId {
 }
 
 export function ivaIncluido(precioMasIva: number): number {
+  const fijo = TARIFFS.find(
+    (tariff) => tariff.precioIvaIncluido !== undefined && tariff.precioMasIva === precioMasIva
+  );
+  if (fijo?.precioIvaIncluido !== undefined) return fijo.precioIvaIncluido;
   return Math.round(precioMasIva * (1 + IVA_RATE) * 100) / 100;
 }
 
